@@ -213,7 +213,7 @@ function syncSubjects(){
 }
 async function init(){
   const res=await folioRequest(api+(local?'?local-editor':'?editor'),{cache:'no-store',headers:local?{}:{Authorization:'Bearer '+sessionKey}})
-  if(!res.ok)throw Error(res.status===401?'Enter a valid editor key.':'Editor unavailable. Check your connection or configuration.')
+  if(!res.ok)throw Object.assign(Error(res.status===401?'Enter a valid editor key.':'Editor unavailable. Check your connection or configuration.'),{status:res.status})
   ;[catalog,state]=await Promise.all([read('/catalog.json'),res.json()])
   catalog.initialNames=catalog.names.slice()
   syncSubjects()
@@ -225,6 +225,7 @@ async function init(){
   if(window.readyDesk)await readyDesk()
 }
 if(local)init().catch(e=>{status(e.message,true);$('#count').textContent='Could not connect'})
+else if(typeof startEditorSession==='function')startEditorSession()
 else{
   const gate=document.createElement('dialog'),gateForm=document.createElement('form')
   const input=document.createElement('input')
@@ -237,5 +238,121 @@ else{
     e.preventDefault();sessionKey=input.value.trim()
     try{await init();gate.remove();$('#auth').hidden=true}
     catch(error){info.textContent=error.message}
+  }
+}
+
+// Only the Pages editor uses remembered devices. Keep the master key out of storage.
+async function startEditorSession(){
+  const gate=document.createElement('dialog'),panel=document.createElement('form')
+  const input=document.createElement('input'),info=elem('p','Checking this browser…')
+  const unlock=elem('button','Unlock'),logout=elem('button','Sign out')
+  input.type='password';input.autocomplete='off';input.placeholder='Editor key';input.required=true
+  input.setAttribute('aria-label','Editor key')
+  info.setAttribute('role','status')
+  gate.id='editor-login'
+  panel.append(elem('h2','Folio editor'),info,input,unlock)
+  gate.append(panel);document.body.append(gate)
+  gate.oncancel=e=>e.preventDefault()
+  input.hidden=unlock.hidden=true
+  gate.showModal()
+  let db,device,checking=false
+  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('folio-editor-signout'):null
+  function openStore(){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('folio-editor-devices',1)
+      req.onupgradeneeded=()=>req.result.createObjectStore('keys')
+      req.onsuccess=()=>resolve(req.result)
+      req.onerror=req.onblocked=()=>reject(Error('Storage unavailable'))
+    })
+  }
+  function store(action,key){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction('keys',action==='get'?'readonly':'readwrite')
+      const keys=tx.objectStore('keys')
+      const req=action==='put'?keys.put(key,'current'):keys[action]('current')
+      tx.oncomplete=()=>resolve(req.result)
+      tx.onabort=tx.onerror=()=>reject(Error('Storage unavailable'))
+    })
+  }
+  // Only a non-exportable CryptoKey is persisted. Derive the device proof in memory.
+  async function proof(key){
+    const msg=new TextEncoder().encode('Folio editor v1 '+location.origin)
+    const bytes=new Uint8Array(await crypto.subtle.sign('HMAC',key,msg))
+    return 'device.'+Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('')
+  }
+  function promptKey(message){
+    info.textContent=message||(db?'Stay signed in on this browser until you sign out.':'Browser storage unavailable. Sign in for this visit.')
+    input.hidden=unlock.hidden=false
+    input.focus()
+  }
+  async function revoke(token){
+    const res=await folioRequest(api+'?logout',{method:'POST',headers:{Authorization:'Bearer '+token}})
+    if(!res.ok)throw Error('Sign out failed')
+  }
+  function ready(){
+    gate.close();gate.remove();$('#auth').hidden=true
+    logout.id='editor-signout'
+    $('header').append(logout)
+  }
+  function clearPage(){
+    sessionKey=''
+    document.body.replaceChildren()
+    location.reload()
+  }
+  if(channel)channel.onmessage=()=>{if(sessionKey)clearPage()}
+  window.addEventListener('pageshow',e=>{if(e.persisted)clearPage()})
+  logout.onclick=async()=>{
+    if(busy||logout.disabled)return
+    if((dirty||pendingSite)&&!confirm('Sign out with unsaved changes?'))return
+    logout.disabled=true
+    try{
+      if(sessionKey.startsWith('device.'))await revoke(sessionKey)
+    }catch{
+      logout.disabled=false
+      alert('Still signed in. Check your connection and try signing out again.')
+      return
+    }
+    if(db)await store('delete').catch(()=>{})
+    channel?.postMessage('logout')
+    clearPage()
+  }
+  panel.onsubmit=async e=>{
+    e.preventDefault()
+    if(checking||!input.value.trim())return
+    checking=true;unlock.disabled=true
+    let key=input.value.trim()
+    input.value='';info.textContent='Signing in…'
+    try{
+      if(db){
+        device=await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign'])
+        const token=await proof(device)
+        const res=await folioRequest(api+'?login',{method:'POST',headers:{Authorization:'Bearer '+key,'X-Folio-Device':token}})
+        key=''
+        if(res.status===401){promptKey('Enter a valid editor key.');return}
+        if(res.status!==204)throw Error('Login unavailable')
+        sessionKey=token
+        try{await store('put',device)}
+        catch{$('#env').textContent='This visit only'}
+      }else sessionKey=key
+      await init()
+      ready()
+    }catch(error){
+      sessionKey=''
+      promptKey(error.status===401?'Enter a valid editor key.':'Unable to connect. Refresh to retry or sign in again.')
+    }finally{checking=false;unlock.disabled=false}
+  }
+  try{
+    db=await openStore()
+    device=await store('get')
+    if(device)sessionKey=await proof(device)
+  }catch{db=null}
+  if(!sessionKey){promptKey();return}
+  try{await init();ready()}
+  catch(error){
+    sessionKey=''
+    if(error.status===401){
+      await store('delete').catch(()=>{})
+      promptKey('Please sign in again.')
+    }else promptKey('Unable to restore your session. Refresh to retry or sign in again.')
   }
 }

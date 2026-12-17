@@ -31,9 +31,15 @@ const folioRequest=(()=>{
       p.op='vault';p.token=token;p.method=m
       if(headers.has('X-Folio-Editor'))p.owner=await digest(headers.get('X-Folio-Editor'))
     }else{
-      if(token)p.editor=await digest(token)
+      if(token?.startsWith('device.'))p.device=await digest(token)
+      else if(token)p.editor=await digest(token)
       if(u.pathname==='/feedback')p.op=m==='POST'?'submit':'feedback'
       else if(m==='PUT')p.op='save'
+      else if(m==='POST'&&u.searchParams.has('login')){
+        p.op='login'
+        if(headers.has('X-Folio-Device'))p.device=await digest(headers.get('X-Folio-Device'))
+      }
+      else if(m==='POST'&&u.searchParams.has('logout'))p.op='logout'
       else if(m==='POST')p.op='activity'
       else p.op=['prior','history','usage','invite','editor'].find(k=>u.searchParams.has(k))||'public'
       if(p.op==='prior')p.prior=u.searchParams.get('prior')
