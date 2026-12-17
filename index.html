@@ -3393,10 +3393,10 @@ SOFTWARE.
 <div class="line"><small>Leave a rating, a note, or both.</small><button type="submit" class="primary">Send feedback</button></div>
 <div id="fbstatus" role="status" aria-live="polite"></div></div></form>
 </section><footer><div class="footer-links"><button id="backup-link" class="muted" onclick="window.folioVault?.open()">Folio ID</button> · <button class="muted" onclick="bookingJoke()">What’s new</button> · <button class="muted" onclick="celebration()">Share Folio</button> · <button class="muted" onclick="openReview()">Feedback</button></div><span>@imnotRaven and her codex · 2026</span><button type="button" class="folio-version" aria-haspopup="dialog" aria-controls="release-log"
-     onclick="document.getElementById('release-log').showModal()">Folio v2.2.2</button></footer><dialog></dialog><dialog id="release-log" aria-labelledby="release-title">
+     onclick="document.getElementById('release-log').showModal()">Folio v2.3.0</button></footer><dialog></dialog><dialog id="release-log" aria-labelledby="release-title">
     <div class="line"><h2 id="release-title">Version history</h2>
     <form method="dialog"><button type="submit" aria-label="Close version history">×</button></form></div>
-    <ol><li><b>v2.2.2</b><p>Keep the editor signed in across browser restarts and add a sign-out button.</p></li><li><b>v2.2.1</b><p>Open subject selection and Folio ID before the question bank loads. Load the PDF reader only when needed.</p></li><li><b>v2.2.0</b><p>Recover an existing Folio ID during setup and retry interrupted cloud backups safely.</p></li><li><b>v2.1.1</b><p>Fix stalled Folio ID claims with visible progress, a backup connection fallback and safe retries.</p></li><li><b>v2.1.0</b><p>Add Folio IDs, cloud backup, chapter guides, interactive graphs and tablet scratchpads. Fix review scheduling and improve glass controls.</p></li><li><b>v2.0.0</b><p>Add Exam Rescue, finals practice, seasonal themes, G10 maths tracks, expanded English and test prep, and a live content editor.</p></li><li><b>v1.5.0</b><p>Switch to the unofficial Arknights theme for subject maps, daily missions and high-resolution streak cards.</p></li><li><b>v1.4.0</b><p>Read passages alongside all 36 Chinese questions and practise in rounds of 3–5.</p></li><li><b>v1.3.0</b><p>CMS G10 added 15 practice questions and a searchable glossary.</p></li><li><b>v1.2.0</b><p>More practice questions, rotating review sets and links to official past papers.</p></li><li><b>v1.1.0</b><p>Track your study streak, share a daily recap and send feedback.</p></li><li><b>v1.0.0</b><p>Folio launched with lessons and daily review across subjects.</p></li></ol></dialog><dialog id="folio-share" aria-labelledby="share-title"></dialog><script>const editingSite=typeof location!=='undefined'&&window.parent!==window&&location.search==='?editor';
+    <ol><li><b>v2.3.0</b><p>Add optional passkey recovery for the developer profile on new devices.</p></li><li><b>v2.2.2</b><p>Keep the editor signed in across browser restarts and add a sign-out button.</p></li><li><b>v2.2.1</b><p>Open subject selection and Folio ID before the question bank loads. Load the PDF reader only when needed.</p></li><li><b>v2.2.0</b><p>Recover an existing Folio ID during setup and retry interrupted cloud backups safely.</p></li><li><b>v2.1.1</b><p>Fix stalled Folio ID claims with visible progress, a backup connection fallback and safe retries.</p></li><li><b>v2.1.0</b><p>Add Folio IDs, cloud backup, chapter guides, interactive graphs and tablet scratchpads. Fix review scheduling and improve glass controls.</p></li><li><b>v2.0.0</b><p>Add Exam Rescue, finals practice, seasonal themes, G10 maths tracks, expanded English and test prep, and a live content editor.</p></li><li><b>v1.5.0</b><p>Switch to the unofficial Arknights theme for subject maps, daily missions and high-resolution streak cards.</p></li><li><b>v1.4.0</b><p>Read passages alongside all 36 Chinese questions and practise in rounds of 3–5.</p></li><li><b>v1.3.0</b><p>CMS G10 added 15 practice questions and a searchable glossary.</p></li><li><b>v1.2.0</b><p>More practice questions, rotating review sets and links to official past papers.</p></li><li><b>v1.1.0</b><p>Track your study streak, share a daily recap and send feedback.</p></li><li><b>v1.0.0</b><p>Folio launched with lessons and daily review across subjects.</p></li></ol></dialog><dialog id="folio-share" aria-labelledby="share-title"></dialog><script>const editingSite=typeof location!=='undefined'&&window.parent!==window&&location.search==='?editor';
 const names=['语文','Mathematics','English','Writing archive','Economics','Physics','Computer Science','Chemistry','IELTS','TOEFL','SAT']
 const courses=['文学阅读','G10 Mathematics · Lectures 1–10','Literature & writing','Writing skills','G10 · IB SL · IB HL','AP Physics 1','CMS G10 · Python','AP Chemistry','Academic','iBT','Digital SAT']
 const raw=`项脊轩志 · 睹物思人|归有光用一间书斋串起几代人的往事。读到“然余居于此，多可喜，亦多可悲”时，回看前文的修葺之乐，再看后文的家族变迁。书斋还是那间书斋，出入其中的人却渐渐离去。|祖母拿来象笏，寄望孙儿有朝一日也能用上它。这个动作把家族的期望落在一件可以握在手里的器物上。|结尾写枇杷树“今已亭亭如盖矣”。如果删去“今已”二字，表达效果有什么变化？|“今”把视线拉回眼前，与“吾妻死之年”遥相照应。“已”透出忽然发觉岁月流逝的感慨。树冠愈繁茂，妻子离世的时间就显得愈长。删去二字仍能写出树的形态，却削弱了从往事回到当下的时间落差。
@@ -6319,6 +6319,67 @@ function parseArchive(raw){
 function backupEndpoint(page,configured){
     return page.origin==="https://folio-review.github.io"&&configured?configured+'/vault':null
   }
+// Installed only on the Pages site. Neither the phrase nor the recovery code
+// travels to the server. A discoverable passkey supplies the secret via PRF.
+function ownerPasskey({request,hash,pull}){
+  const utf8=new TextEncoder()
+  const random=n=>crypto.getRandomValues(new Uint8Array(n))
+  const context='Folio owner recovery v1'
+  const bytes=value=>utf8.encode(context+' '+value)
+  const encode=data=>btoa(String.fromCharCode(...new Uint8Array(data)))
+  async function derive(phrase,enrolling){
+    if(!window.PublicKeyCredential||!navigator.credentials)throw Error('unsupported')
+    const first=bytes(phrase.trim().normalize('NFC'))
+    const options=()=>({challenge:random(32),timeout:90000,extensions:{prf:{eval:{first}}}})
+    let credential
+    if(enrolling){
+      credential=await navigator.credentials.create({publicKey:{
+        ...options(),rp:{name:'Folio'},
+        user:{id:random(32),name:'FL-0000',displayName:'Folio · FL-0000'},
+        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+        authenticatorSelection:{residentKey:'required',userVerification:'required'}
+      }})
+      if(!credential?.getClientExtensionResults().prf?.enabled)throw Error('unsupported')
+    }
+    // Some authenticators only supply the PRF output on authentication.
+    if(!credential?.getClientExtensionResults().prf?.results?.first){
+      const allowCredentials=credential?[{type:'public-key',id:credential.rawId}]:[]
+      credential=await navigator.credentials.get({publicKey:{...options(),userVerification:'required',allowCredentials}})
+    }
+    const output=credential?.getClientExtensionResults().prf?.results?.first
+    if(output?.byteLength!==32)throw Error('unsupported')
+    const material=await crypto.subtle.importKey('raw',output,'HKDF',false,['deriveBits','deriveKey'])
+    const params=purpose=>({name:'HKDF',hash:'SHA-256',salt:bytes(location.origin),info:bytes(purpose)})
+    const key=await crypto.subtle.deriveKey(params('wrap'),material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+    const lookup=encode(await crypto.subtle.deriveBits(params('lookup'),material,256))
+    return {key,lookup}
+  }
+  const cipher=iv=>({name:'AES-GCM',iv,additionalData:bytes('FL-0000')})
+  async function bind(phrase,code){
+    const {key,lookup}=await derive(phrase,true)
+    const iv=random(12)
+    const sealed=await crypto.subtle.encrypt(cipher(iv),key,utf8.encode(code))
+    const wrapped=encode(new Uint8Array([...iv,...new Uint8Array(sealed)]))
+    const proof=await hash('folio/access/v1/'+lookup)
+    const result=await request(code,'POST',{action:'owner-bind',proof,wrapped})
+    if(result.ok!==true)throw Error('bind failed')
+  }
+  async function open(phrase){
+    const {key,lookup}=await derive(phrase,false)
+    const {wrapped}=await request(lookup,'POST',{action:'owner-open'})
+    const raw=Uint8Array.from(atob(wrapped),c=>c.charCodeAt(0))
+    const plain=await crypto.subtle.decrypt(cipher(raw.slice(0,12)),key,raw.slice(12))
+    const found=await pull(new TextDecoder().decode(plain))
+    if(!found.link.owner)throw Error('not owner')
+    return found
+  }
+  async function unbind(code){
+    const result=await request(code,'POST',{action:'owner-unbind'})
+    if(result.ok!==true)throw Error('unbind failed')
+  }
+  return {bind,open,unbind}
+}
+
 function backupClient(transport,endpoint=null,onFallback=()=>{}){
   const production=false
   let relayUntil=0
@@ -6387,7 +6448,8 @@ function backupClient(transport,endpoint=null,onFallback=()=>{}){
     if(!result.rev||result.reward!==true||!/^\d{4}$/.test(result.number))throw Error('Missing claim confirmation')
     return {...link,number:result.number,rev:result.rev,reward:result.reward===true}
   }
-  return {random,hash,push,pull,claimPioneer,reserve,verify,remove:({code,rev})=>request(code,'DELETE',{rev})}
+  const ownerAccess=typeof ownerPasskey==='function'?ownerPasskey({request,hash,pull}):null
+  return {random,hash,push,pull,ownerAccess,claimPioneer,reserve,verify,remove:({code,rev})=>request(code,'DELETE',{rev})}
 }
 
 if(typeof location!=='undefined'&&!editingSite){
@@ -6565,6 +6627,14 @@ if(typeof location!=='undefined'&&!editingSite){
           <input id="vault-code" aria-label="Recovery code" readonly>
           <div class="vault-row">${back}${button('copy','Copy code')}</div>`
         if(panel==='enable')body+=`<p>Only enable this on a personal device. The code stays in this browser. An encrypted backup will be saved automatically.</p>${button('create','I saved my code · Enable','primary')}`
+        if(panel==='code'&&link?.owner&&client.ownerAccess)body+=button('owner-settings','FL-0000 · 设置换机暗号')
+      }else if(panel==='owner-settings'&&link?.owner&&client.ownerAccess){
+        body=`<h3>FL-0000 · 换机暗号</h3>
+          <p>新设备输入 FL-0000 和暗号，再用同一把通行密钥确认。请保存到能跨设备同步的密码管理器，并保留原恢复码。</p>
+          <label>自定暗号<input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="55" id="owner-phrase" placeholder="至少 8 位，区分大小写"></label>
+          <p>重新绑定会替换旧的暗号和通行密钥。</p>
+          <div class="vault-row">${back}${button('owner-bind','绑定通行密钥','primary')}</div>
+          ${button('owner-unbind','解除绑定')}`
       }else if(panel==='restore'){
         body=`<label>Folio ID（选填）<input id="vault-number" autocomplete="off" spellcheck="false" maxlength="12" placeholder="FL-1234 或 1234"></label>
           <label>私人恢复码<input id="vault-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="55" placeholder="粘贴 32 位恢复码"></label>
@@ -6591,6 +6661,15 @@ if(typeof location!=='undefined'&&!editingSite){
         body=`<p>${prompt}</p><div class="vault-row">${back}${button('confirm-'+panel,label,'vault-danger')}</div>`
       }
       wrap.innerHTML=body
+      if(panel==='restore'&&client.ownerAccess){
+        const number=wrap.querySelector('#vault-number'),field=wrap.querySelector('#vault-code'),hint=wrap.querySelector('p')
+        const original=hint.textContent,placeholder=field.placeholder
+        number.oninput=()=>{
+          const owner=/^(FL-?)?0000$/i.test(number.value.trim())
+          field.placeholder=owner?'换机暗号或 32 位恢复码':placeholder
+          hint.textContent=owner?'已绑定暗号可用通行密钥验证。未绑定请使用原恢复码。':original
+        }
+      }
       if(panel==='edit')wrap.querySelector('input').value=db.nickname||''
       if(panel==='enable'||panel==='code')wrap.querySelector('input').value=(panel==='enable'?client.random(16):link.code).match(/.{4}/g).join('-')
       status()
@@ -6729,9 +6808,11 @@ if(typeof location!=='undefined'&&!editingSite){
       if(stale){location.reload();return}
       if(kind==='home'){pending=null;if(!conflict)notice='';if(fromSetup)dialog.close();else render();return}
       if(kind==='restore'){pending=null;notice='';render('restore');return}
+      if(kind==='owner-settings'&&link?.owner&&client.ownerAccess){notice='';render(kind);return}
       if(['enable','code','restore','pause','edit','delete','replace','undo'].includes(kind)){render(kind);return}
       const field=dialog.querySelector('#vault-code')
       const code=field?.value.replace(/[\s-]/g,'').toLowerCase()
+      const phrase=field?.value.trim()
       if(kind==='copy'){
         try{await navigator.clipboard.writeText(field.value);notice='Code copied. Keep it private.'}
         catch{field.select();notice='Copy the selected code manually.'}
@@ -6747,8 +6828,25 @@ if(typeof location!=='undefined'&&!editingSite){
         claimStep='正在备份学习记录…'
       }
       busy=true;notice='';status()
+      let usingPasskey=false
       try{
         safe()
+        if((kind==='owner-bind'||kind==='owner-unbind')&&link?.owner&&client.ownerAccess){
+          usingPasskey=true
+          if(kind==='owner-bind'){
+            const secret=dialog.querySelector('#owner-phrase').value.trim()
+            if(secret.length<8||/^[0-9a-f]{32}$/i.test(secret.replace(/[\s-]/g,''))){
+              notice='请输入至少 8 位暗号，不能使用恢复码格式。';return
+            }
+            await client.ownerAccess.bind(secret,link.code)
+            notice='暗号已绑定。换机时输入 FL-0000 和暗号，再确认通行密钥。'
+          }else{
+            if(!confirm('解除绑定后，换机需要原来的 32 位恢复码。继续吗？'))return
+            await client.ownerAccess.unbind(link.code)
+            notice='绑定已解除，原恢复码仍可使用。'
+          }
+          render();return
+        }
         if(kind==='pioneer'){
           if(!needsPioneer()){render();return}
           await enrol()
@@ -6773,8 +6871,10 @@ if(typeof location!=='undefined'&&!editingSite){
         if(kind==='find'||kind==='check'){
           const number=kind==='find'?dialog.querySelector('#vault-number').value.trim().toUpperCase().replace(/^FL-?/,''):''
           if(number&&!/^\d{4}$/.test(number)){notice='请输入四位 Folio ID，或留空。';return}
-          if(kind==='find'&&!/^[a-f0-9]{32}$/.test(code)){notice='请填写原设备上的 32 位恢复码。';return}
-          const found=await client.pull(kind==='find'?code:link.code)
+          const regular=/^[a-f0-9]{32}$/.test(code)
+          usingPasskey=kind==='find'&&number==='0000'&&!!client.ownerAccess&&!regular&&phrase.length>=8
+          if(kind==='find'&&!regular&&!usingPasskey){notice='请填写原设备上的 32 位恢复码。';return}
+          const found=usingPasskey?await client.ownerAccess.open(phrase):await client.pull(kind==='find'?code:link.code)
           safe()
           if(number&&displayId(found.progress,found.link)!=='FL-'+number){notice='编号与这份备份不一致，请核对原设备上的 Folio ID。';return}
           pending={...found,fromCode:kind==='find'}
@@ -6801,6 +6901,12 @@ if(typeof location!=='undefined'&&!editingSite){
         if(kind==='confirm-undo')return restore(JSON.parse(read(undoKey)),null,true)
         pending=null;render()
       }catch(e){
+        if(usingPasskey){
+          notice=e.message==='unsupported'||e.name==='NotSupportedError'?'当前环境不支持此通行密钥，请使用原恢复码。':
+            e.name==='NotAllowedError'?'未完成通行密钥验证，请重试或用原恢复码。':
+            e.status===404?'请核对暗号和通行密钥，或使用原恢复码。':'验证未完成，请检查网络后重试。'
+          return
+        }
         failure(e)
         if(kind==='claim'||kind==='pioneer'){
           const reason=stale?'另一个页面更新了记录，请刷新后继续。':
