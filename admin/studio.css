@@ -1,0 +1,52 @@
+[hidden]{display:none!important}
+#areas,#studio{width:92%;max-width:1150px;margin:18px auto}
+#areas{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);overflow:auto;padding-bottom:10px}
+#areas button{flex-shrink:0}
+#areas .chosen,#apply{background:#106655;color:white}
+#studio{max-width:1480px}
+#studio .tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#studio>.tools{position:sticky;top:0;background:#f6f8f6;z-index:2;padding:10px 0}
+#studio-name{font:600 23px Georgia}
+#message{color:var(--accent);font-size:13px;flex:1;min-width:110px}
+#message.error,#studio .danger{color:#ac4029}
+#workspace{display:grid;grid-template-columns:minmax(350px,36%) minmax(0,1fr);gap:18px;align-items:start}
+#controls{min-width:0}
+#controls .group,#controls>#auth,#canvas{background:white;padding:18px;margin:0 0 14px;border-radius:15px;border:1px solid var(--line)}
+#controls .group h3{font-size:17px;margin:0 0 14px}
+#controls p,#controls small{font-size:13px;font-weight:400;color:#526b65;line-height:1.6;display:block;margin:10px 0}
+#controls label{font-size:13px;margin:12px 0 8px;overflow-wrap:anywhere}
+#controls input,#controls textarea,#controls select{font-size:14px}
+#controls input[type=color]{height:36px;padding:3px}
+#controls input[type=file]{font-size:12px}
+#controls .times{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#controls input[type=datetime-local]{padding:8px 2px;font-size:12px}
+#studio button{font-size:13px;padding:9px 12px}
+#studio .small-action{background:var(--pale);color:var(--accent);margin:2px 5px 6px 0}
+#controls summary{cursor:pointer;padding:10px 0;border-bottom:1px solid var(--line)}
+#studio input[type=checkbox]{display:inline-block;width:16px;height:16px;margin:0 8px 0 0;vertical-align:middle;accent-color:var(--accent)}
+#controls .pick-list{max-height:185px;overflow:auto}
+#controls .pick-list label{display:block;cursor:pointer;line-height:1.5;font-weight:400}
+#controls canvas{display:block;width:155px}
+#canvas{position:sticky;top:72px;min-width:0}
+#canvas select{flex:1;width:auto}
+#picker{display:flex;gap:12px;flex-wrap:wrap}
+#picker label{font-size:13px;font-weight:500}
+#preview{display:block;width:100%;height:calc(100dvh - 210px);min-height:440px;background:#f6f8f6;border:1px solid var(--line);border-radius:9px;margin:auto}
+#preview.narrow{max-width:390px}
+@media(max-width:900px){#workspace{display:flex;flex-direction:column}#canvas,#controls{width:100%}#canvas{position:static}#preview{height:520px}#studio-name{display:none}#areas button{padding:10px;font-size:13px}#canvas{scroll-margin-top:85px}}
+dialog{max-width:92%;border:1px solid var(--line);border-radius:18px;color:var(--ink);padding:26px}dialog::backdrop{background:#0d2529b0}dialog input{margin:15px 0}dialog button{background:var(--accent);color:white}
+.sticker-tray{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#studio .sticker-tray button{padding:3px;border:2px solid var(--line);min-width:0}
+#studio .sticker-tray [aria-pressed=true]{border-color:var(--accent);background:var(--pale)}
+.sticker-tray img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.sticker-tray .island-choice{background:#d4eff6}
+
+#controls .lobby-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#controls .lobby-choices button{display:grid;grid-template-rows:auto auto;padding:3px 3px 6px;gap:6px;border:2px solid transparent;overflow:hidden;border-radius:11px;font-weight:600;position:relative}
+#controls .lobby-choices button:before,#controls .group .lobby-choices canvas{content:"";aspect-ratio:2.35;width:100%;grid-area:1/1;border-radius:7px;background:#dbe2e5;object-fit:cover}
+#controls .lobby-choices button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--pale)}
+#controls .lobby-choices button[aria-pressed=true]:after{content:"✓";position:absolute;right:8px;top:8px;border-radius:50%;width:20px;line-height:20px;background:var(--accent);color:white}
+#controls .lobby-range{display:grid;align-items:center;grid-template-columns:78px 1fr 40px;gap:10px}
+#controls .lobby-range output{text-align:right;font-variant-numeric:tabular-nums}
+#controls .lobby-range input{padding:0;min-width:0;accent-color:var(--accent);cursor:pointer;margin:0}
+#controls .lobby-choices button.has-link:before{content:"HTTPS";display:grid;place-items:center;color:#254065}

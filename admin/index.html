@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio · Content editor</title><link rel="stylesheet" href="/admin/style.css"><script src="/admin/client.js" defer></script><script src="/admin/editor.js" defer></script><link rel="stylesheet" href="/admin/studio.css"><script src="/admin/qrcode.js" defer></script>
+<script src="/admin/schema.js" defer></script><script src="/admin/studio.js" defer></script><link rel="stylesheet" href="/admin/dashboard.css"><script src="/admin/dashboard.js" defer></script></head>
+<body>
+<header><div><button id="nav-toggle" aria-expanded="false" aria-controls="areas" aria-label="Editor menu"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><strong><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#20211e"/><path d="M6 11q6-1 11 3v15Q12 25 6 26M30 11q-6-1-11 3v15q5-4 11-3" fill="white"/><circle cx="18" cy="8" r="3.5" fill="#ffdf6d"/></svg>Folio</strong><b>Content editor</b><small id="env"></small></div>
+<a href="/?preview" target="_blank" rel="noopener">Student view ↗</a></header>
+<div id="areas" role="navigation" aria-label="Editor sections"><button data-tab="overview"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Overview</span></button>
+<button data-tab="feedback">Feedback</button><button data-tab="calendar"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2"/></svg><span>Calendar</span></button>
+<button data-tab="bank"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2ZM12 6v15"/></svg><span>Question bank</span></button>
+<button data-tab="extras"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M5 3h14v18H5zM12 8v8m-4-4h8"/></svg><span>New questions</span></button>
+<button data-tab="subjects"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M2 7l10-4 10 4-10 4zM2 12l10 4 10-4M2 17l10 4 10-4"/></svg><span>Subjects</span></button>
+<button data-tab="sprints"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4M12 2v4m6 2 2-2m-8 8 3-4"/></svg><span>Temporary review</span></button>
+<button data-tab="features"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 4h18v16H3zM3 9h18M10 9v11"/></svg><span>Feature studio</span></button>
+<button data-tab="events"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M12 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9zM3 3v4M1 5h4m14 12v5m-2-2.5h4"/></svg><span>Pop-ups &amp; eggs</span></button>
+<button data-tab="design"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M2 4h20v13H2zM12 17v4m-4 0h8"/></svg><span>Website</span></button>
+<button data-tab="drafts"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 4h9M4 4v16h16v-8M9 15l1-4 9-9 3 3-9 9zM17 4l3 3"/></svg><span id="draft-tab">Drafts</span></button>
+<button data-tab="history"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"/></svg><span>History</span></button></div>
+<div id="desk" hidden></div>
+<div id="subjects" role="group" aria-label="Quick subject filters"></div>
+<main>
+<aside>
+<h1>Question bank</h1>
+<input type="search" id="search" aria-label="Search entries" placeholder="Search by term, question or ID">
+<div class="filters"><select id="subject" aria-label="Subject"><option value="">All subjects</option></select>
+<select id="kind" aria-label="Content type"><option value="">All types</option><option value="Terms">Definitions &amp; terms</option><option>Practice</option><option>10 marks</option><option>Edited</option></select></div>
+<small id="count" aria-live="polite">Connecting…</small><nav id="entries" aria-label="Entries"></nav>
+</aside>
+<section>
+<p id="status" role="status"></p><form id="edit" hidden>
+<div class="heading"><small id="category"></small><small id="rev"></small></div>
+<h2 id="title"></h2>
+<div id="fields"></div>
+<div id="auth"><label>Editor key<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Required to save"></label></div>
+<div class="actions"><button id="save" type="submit">Save changes</button><button id="restore" type="button">Restore original</button></div>
+</form>
+
+</section>
+</main>
+<div id="studio" hidden>
+<div class="tools"><b id="studio-name"></b><span id="message" role="status"></span><button id="jump-preview">Preview</button><button id="undo">Undo</button><button id="apply">Save changes</button></div>
+<div id="workspace"><div id="controls"></div>
+<div id="canvas"><div class="tools"><select id="view" aria-label="Preview page">
+<option value="home">Home</option><option value="christmas">Christmas</option><option value="newyear">New Year</option><option value="bookingJoke">Original pop-up</option><option value="celebration">Share</option><option value="glossary">Glossary</option><option value="papers">Past papers</option><option value="showStreak">Day streak</option><option value="enterIsland">Island</option></select>
+<button id="render">Preview</button><button id="mobile">Mobile</button></div>
+<div id="picker" hidden><label><input type="checkbox" id="pick-copy"> Click to edit text or images</label><label><input type="checkbox" id="pick-link"> Pick link URLs</label></div>
+<iframe title="Student preview" id="preview"></iframe></div></div>
+</div></body></html>
